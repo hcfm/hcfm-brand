@@ -108,7 +108,7 @@ for (const id of person === 'charlie' ? ['email'] : ['email', 'assistantEmail'])
   const preview = document.querySelector('#preview');
   const status = document.querySelector('#status');
   const emailField = document.querySelector('#email');
-  emailField.required = person !== 'charlie';
+  emailField.required = !Object.hasOwn(people, person);
   if (!emailField.required) {
     document.querySelector('label[for="email"]').textContent = 'HCFM work email (optional)';
   }
@@ -140,7 +140,7 @@ for (const id of person === 'charlie' ? ['email'] : ['email', 'assistantEmail'])
     if (!read('name') || !read('title') || ((emailField.required || email) && !workEmail(email)) || (assistantEmail && !workEmail(assistantEmail))) {
       status.textContent = emailField.required
         ? 'Enter the name, title and a valid @hcfm.org email. Check the assistant’s email if included.'
-        : 'Enter the name and title. If you include a work email, use a valid @hcfm.org address.';
+        : 'Enter the name and title. Use valid @hcfm.org addresses for any email fields you fill in.';
       return;
     }
 
