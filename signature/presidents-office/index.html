@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https://275132.fs1.hubspotusercontent-na1.net https://hcfm.github.io; form-action 'none'; base-uri 'none'">
+<title>President’s Office email signature | HCFM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172742;font:16px/1.45 Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,48px)}
+h1,h2{line-height:1.2;margin-top:0}h1{font-size:clamp(25px,4vw,34px)}h2{font-size:20px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(250px,1fr) minmax(0,1.5fr)}
+.card{background:white;border:1px solid #d5deed;border-radius:12px;padding:20px}
+label{display:block;font-weight:bold;margin-top:12px}input:not([type=checkbox]){width:100%;padding:9px;margin:4px 0;color:inherit;font:inherit;border:1px solid #75859e;border-radius:5px}
+.banner{font-weight:normal;margin:15px 0}.banner input{margin-right:7px}
+button{background:#0047bb;color:white;border:0;border-radius:6px;padding:10px 15px;font:inherit;font-weight:bold;cursor:pointer}
+:focus-visible{outline:3px solid #255dc6;outline-offset:3px}#preview{overflow:auto;padding-bottom:8px}#status{min-height:2.7em;font-size:14px}
+@media(max-width:730px){.grid{grid-template-columns:1fr}}
+</style>
+</head><body><main>
+<h1>President’s Office email signature</h1><p>Confirm your details, copy the signature, and paste it into Outlook.</p>
+<div class="grid"><form class="card"><h2>Signature details</h2>
+<label for="name">Name</label><input id="name" type="text" value="" required>
+<label for="title">Title</label><input id="title" type="text" value="" required>
+<label for="email">HCFM work email</label><input id="email" type="email" value="" required>
+<label for="phone">Phone (optional)</label><input id="phone" type="tel" value="">
+
+    <div id="assistant-fields"><label for="assistantName">Assistant name</label><input id="assistantName" type="text" value="">
+    <label for="assistantTitle">Assistant title</label><input id="assistantTitle" type="text" value="">
+    <label for="assistantEmail">Assistant work email</label><input id="assistantEmail" type="email" value=""></div>
+
+<label class="banner"><input id="banner" type="checkbox" checked>Include the current HCFM campaign banner</label>
+<button type="submit">Copy signature</button><p id="status" role="status"></p>
+</form>
+<section class="card" aria-labelledby="preview-heading"><h2 id="preview-heading">Signature preview</h2><div id="preview"></div>
+<p>In Outlook, open <strong>Signatures</strong>, create a signature, and paste with <strong>Ctrl+V</strong> on Windows or <strong>Cmd+V</strong> on Mac. Save it for your HCFM account and check a new message and a reply.</p></section></div>
+</main><script>/** Email-only colors remain literal when exported, independent of the app theme. */
+const SIGNATURE = {
+    blue: '#0047BB', text: '#444444', name: '#1a1a1a', divider: '#aaaaaa', weight: 700,
+};
+const MINISTRIES = {
+    'parent': {
+        display: 'Holy Cross Family Ministries',
+        url: 'https://www.hcfm.org',
+        urlText: 'hcfm.org',
+        address: '518 Washington St, North Easton, MA 02356',
+        bannerPath: 'parent',
+    },
+};
+const BANNER_BASE = "https://hcfm.github.io/hcfm-brand/email-banners";
+const GO_BASE = "https://hcfm-banner-studio.vercel.app/go";
+const MARK_URL = "https://275132.fs1.hubspotusercontent-na1.net/hubfs/275132/_hcfm-brand/assets/logos/hcfm-symbol-gold.png";
+const isSignatureEmail = (value) => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value);
+function buildSignatureHTML(ministryKey, name, title, phone, options = {}) {
+    const m = MINISTRIES[ministryKey];
+    if (!m)
+        throw new Error('Choose a ministry.');
+    // Dial the main number; keep the extension visible without merging it into the number.
+    const phoneDigits = String(phone || '').split(/[,;]|\bext\.?|\bx(?=\s*\d)|#/i)[0].replace(/\D/g, '');
+    const phoneTarget = phoneDigits.length === 10 ? '+1' + phoneDigits : (phone.trim().startsWith('+') || phoneDigits.length === 11 && phoneDigits.startsWith('1') ? '+' : '') + phoneDigits;
+    const banner = `${BANNER_BASE}/${m.bannerPath}/banner.png`;
+    const safe = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const emailLink = (value = '') => isSignatureEmail(value)
+        ? `<a href="mailto:${safe(value)}" style="color: ${SIGNATURE.blue}; text-decoration: none;">${safe(value)}</a>`
+        : '';
+    const contact = [safe(options.assistantName || ''), safe(options.assistantTitle || ''), emailLink(options.assistantEmail)].filter(Boolean).join(' · ');
+    const email = emailLink(options.email);
+    const contactRows = [email, contact].filter(Boolean).map(value => `<tr><td style="padding: 2px 0 0; font-family: 'Calluna', Georgia, serif; font-size: 10.5pt; color: ${SIGNATURE.text};">${value}</td></tr>`);
+    return [
+        `<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; line-height: 1.25; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">`, // ONE-OF-EACH-OK: exported email layout, not an app data table; Outlook requires table markup.
+        `<tr>`,
+        `<td rowspan="${6 + contactRows.length}" style="vertical-align: middle; padding: 0 10px 0 0; width: 110px;">`,
+        `<a target="_blank" rel="noreferrer" href="${m.url}" style="text-decoration: none;">`,
+        `<img src="${MARK_URL}" alt="HCFM" width="110" style="width: 110px; height: auto; display: block; border: 0;">`,
+        `</a></td>`,
+        `<td style="vertical-align: top; padding: 0; font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: ${SIGNATURE.weight}; font-size: 11pt; line-height: 1.25; color: ${SIGNATURE.blue}; letter-spacing: 0.01em;">${safe(name)}</td>`,
+        `</tr>`,
+        `<tr><td style="vertical-align: top; padding: 2px 0 0 0; font-family: 'Calluna', Georgia, 'Palatino Linotype', Palatino, 'Times New Roman', serif; font-size: 11pt; line-height: 1.25; color: ${SIGNATURE.text};">${safe(title)}</td></tr>`,
+        `<tr><td style="vertical-align: top; padding: 2px 0 0 0; font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: ${SIGNATURE.weight}; font-size: 11pt; line-height: 1.25; color: ${SIGNATURE.name}; letter-spacing: 0.01em;">${safe(m.display)}</td></tr>`,
+        `<tr><td style="vertical-align: top; padding: 2px 0 0 0; font-family: 'Calluna', Georgia, 'Palatino Linotype', Palatino, 'Times New Roman', serif; font-size: 10.5pt; line-height: 1.25; color: ${SIGNATURE.text};"><address style="font-style: normal;">${safe(m.address)}</address></td></tr>`,
+        `<tr><td style="vertical-align: top; padding: 2px 0 0 0; font-family: 'Calluna', Georgia, 'Palatino Linotype', Palatino, 'Times New Roman', serif; font-size: 11pt; line-height: 1.25; color: ${SIGNATURE.text};"><a target="_blank" rel="noreferrer" href="${m.url}" style="color: ${SIGNATURE.blue}; text-decoration: none;">${safe(m.urlText)}</a>${phoneDigits ? `<span><span style="color: ${SIGNATURE.divider}; margin: 0 6px;">|</span><a href="tel:${phoneTarget}" style="color: ${SIGNATURE.text}; text-decoration: none;">${safe(phone)}</a></span>` : ''}</td></tr>`,
+        ...contactRows,
+        `<tr><td style="vertical-align: top; padding: 3px 0 0 0; font-family: 'Calluna', Georgia, 'Palatino Linotype', Palatino, 'Times New Roman', serif; font-style: italic; font-size: 10.5pt; line-height: 1.25; color: ${SIGNATURE.text};">The Family That Prays Together Stays Together&trade;</td></tr>`,
+        options.includeBanner === false ? '' : `<tr><td colspan="2" style="vertical-align: top; padding: 6px 0 0 0;"><a target="_blank" rel="noreferrer" href="${GO_BASE}/${m.bannerPath}/" style="text-decoration: none;"><img src="${banner}" alt="${safe(m.display)} Campaign" width="600" style="width: 600px; max-width: 100%; height: auto; display: block; border: 0;"></a></td></tr>`,
+        `</table>`,
+    ].join('');
+}
+
+// Only the location fragment supplies email addresses. The form does not submit them.
+const details = new URLSearchParams(location.hash.slice(1));
+const people = {
+    fred: { name: 'Father Fred Jenga, C.S.C.', title: 'President',
+        assistantName: 'Meigs Turgeon', assistantTitle: 'Special Assistant to the President' },
+    charlie: { name: 'Father Charlie McCoy, C.S.C.', title: 'Vice President' },
+};
+const person = details.get('person');
+const preset = Object.hasOwn(people, person) ? people[person] : {};
+for (const [id, value] of Object.entries(preset)) document.getElementById(id).value = value;
+document.querySelector('#assistant-fields').hidden = person === 'charlie';
+for (const id of person === 'charlie' ? ['email'] : ['email', 'assistantEmail']) {
+    const value = details.get(id) ?? '';
+    if (isSignatureEmail(value) && value.toLowerCase().endsWith('@hcfm.org')) {
+        document.getElementById(id).value = value;
+    }
+}
+
+(function setup() {
+  const form = document.querySelector('form');
+  const preview = document.querySelector('#preview');
+  const status = document.querySelector('#status');
+  const read = id => document.getElementById(id)?.value.trim() ?? '';
+  const workEmail = address => isSignatureEmail(address) && address.toLowerCase().endsWith('@hcfm.org');
+
+  function render() {
+    const email = read('email');
+    const assistantEmail = read('assistantEmail');
+    const signature = buildSignatureHTML('parent', read('name'), read('title'), read('phone'), {
+      email: workEmail(email) ? email : '',
+      assistantName: read('assistantName'),
+      assistantTitle: read('assistantTitle'),
+      assistantEmail: workEmail(assistantEmail) ? assistantEmail : '',
+      includeBanner: document.querySelector('#banner').checked,
+    });
+    preview.innerHTML = signature;
+    return signature;
+  }
+
+  form.addEventListener('input', () => {
+    status.textContent = '';
+    render();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const email = read('email');
+    const assistantEmail = read('assistantEmail');
+    if (!read('name') || !read('title') || !workEmail(email) || (assistantEmail && !workEmail(assistantEmail))) {
+      status.textContent = 'Enter the name, title and a valid @hcfm.org email. Check the assistant’s email if included.';
+      return;
+    }
+
+    const signature = render();
+    let copied = false;
+    function copy(event) {
+      if (!event.clipboardData) return;
+      event.clipboardData.setData('text/html', signature);
+      event.clipboardData.setData('text/plain', [read('name'), read('title'), email, read('phone'),
+        [read('assistantName'), read('assistantTitle'), assistantEmail].filter(Boolean).join(' · '),
+        'Holy Cross Family Ministries · hcfm.org'].filter(Boolean).join('\n'));
+      event.preventDefault();
+      copied = true;
+    }
+    document.addEventListener('copy', copy);
+    try { document.execCommand('copy'); } catch { /* Select the preview for manual copy below. */ }
+    document.removeEventListener('copy', copy);
+    if (copied) {
+      status.textContent = 'Copied. Paste into the Outlook signature editor.';
+      return;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(preview);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = 'Preview selected. Press Ctrl+C on Windows or Cmd+C on Mac, then paste into Outlook.';
+  });
+  render();
+})();</script></body></html>
