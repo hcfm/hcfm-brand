@@ -107,6 +107,11 @@ for (const id of person === 'charlie' ? ['email'] : ['email', 'assistantEmail'])
   const form = document.querySelector('form');
   const preview = document.querySelector('#preview');
   const status = document.querySelector('#status');
+  const emailField = document.querySelector('#email');
+  emailField.required = person !== 'charlie';
+  if (!emailField.required) {
+    document.querySelector('label[for="email"]').textContent = 'HCFM work email (optional)';
+  }
   const read = id => document.getElementById(id)?.value.trim() ?? '';
   const workEmail = address => isSignatureEmail(address) && address.toLowerCase().endsWith('@hcfm.org');
 
@@ -132,8 +137,10 @@ for (const id of person === 'charlie' ? ['email'] : ['email', 'assistantEmail'])
     event.preventDefault();
     const email = read('email');
     const assistantEmail = read('assistantEmail');
-    if (!read('name') || !read('title') || !workEmail(email) || (assistantEmail && !workEmail(assistantEmail))) {
-      status.textContent = 'Enter the name, title and a valid @hcfm.org email. Check the assistant’s email if included.';
+    if (!read('name') || !read('title') || ((emailField.required || email) && !workEmail(email)) || (assistantEmail && !workEmail(assistantEmail))) {
+      status.textContent = emailField.required
+        ? 'Enter the name, title and a valid @hcfm.org email. Check the assistant’s email if included.'
+        : 'Enter the name and title. If you include a work email, use a valid @hcfm.org address.';
       return;
     }
 
